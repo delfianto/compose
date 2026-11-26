@@ -1,12 +1,18 @@
 [ai-bifrost]
-requires = ["db-vchord", "db-valkey"]
+requires = ["db-postgres", "db-valkey"]
 
 [ai-openwebui]
-requires = ["db-vchord", "ai-bifrost", "ai-embedding"]
+requires = ["db-postgres", "ai-bifrost", "ai-embedding"]
 wants = ["ai-ollama"]
 
 [infra-forgejo]
-requires = ["db-vchord"]
+requires = ["db-postgres"]
+
+[infra-infisical]
+requires = ["db-postgres", "db-valkey"]
 
 [media-immich]
-requires = ["db-vchord", "db-valkey"]
+requires = ["db-postgres", "db-valkey"]
+
+[media-photoprism]
+requires = ["db-mariadb"]

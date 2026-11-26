@@ -82,7 +82,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 300s
+      # A cold custom-node install can download several GB before the UI starts.
+      start_period: 600s
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.comfy.entrypoints=websecure"
