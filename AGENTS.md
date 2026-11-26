@@ -12,7 +12,7 @@ Docker Compose orchestration for a self-hosted homelab. Modular compose files ma
 ```
 .
 ├── ai/               # AI/ML services (bifrost, comfyui, comfyui-gallery, embedding, forgeneo, hollama, koboldcpp, ollama, openwebui, risuai, strata, textgen, toolkit)
-├── db/               # Databases (mariadb, mongo, valkey, vchord)
+├── db/               # Databases (mariadb, mongo, postgres, valkey)
 ├── infra/            # Infrastructure & Reverse proxy (forgejo, infisical, traefik)
 ├── media/            # Media services (immich, jellyfin, lychee, photoprism, plex, stash)
 ├── panel/            # Dashboard & management (homepage, portainer, tugtainer)
@@ -29,7 +29,7 @@ Each service lives in its own subdirectory with a `compose.yaml` and env files. 
 
 - **Directories**: lowercase, generally no hyphens within a service name (e.g., `openwebui`, `forgeneo`); `ai/comfyui-gallery` is an explicit exception.
 - **Compose files**: always `compose.yaml` (not `docker-compose.yml` or `compose.yml`) across all services
-- **Service names in compose**: lowercase simple names matching the directory (e.g., `ollama`, `vchord`)
+- **Service names in compose**: lowercase simple names matching the directory (e.g., `ollama`, `postgres`)
 - **Container names**: set explicitly via `container_name:`
 - **Systemd service names**: `category-service` with path separators flattened to hyphens (e.g., `ai-ollama` -> `ai/ollama`). The updated `composectl` resolver preserves hyphens inside existing directory names.
 - **Subdomains**: `{shortname}.${TRAEFIK_ACME_DOMAIN}` (e.g., `webui.example.com`)
@@ -105,7 +105,6 @@ Dual NVIDIA GPU setup using Compose's CDI device syntax (`devices: - nvidia.com/
 - `ai/forgeneo`, `ai/koboldcpp`, and `ai/textgen` hardcode `nvidia.com/gpu=0` only — the latter two are on-demand tools not expected to run alongside `ai/ollama`/`ai/comfyui`/`ai/forgeneo` simultaneously
 - `ai/toolkit` exposes both GPUs; select GPU 0 for training or GPU 1 for captioning in its UI.
 - Everything else on a GPU reads `nvidia.com/gpu=${GPU_ID}` from its own `.env`: `ai/embedding`, `media/immich`, `media/photoprism`, `media/plex`, `media/stash` — all currently pinned to `GPU_ID=1`
-- OpenWebUI's sidecar is **CPU-only** (Zen5-optimized llama.cpp, see Custom Builds) — it does not reserve a GPU device
 - CDI device declarations only grant visibility, not an exclusive lock — VRAM budgeting across services sharing a GPU is a manual convention, not enforced by Docker
 
 ### Data Paths
@@ -141,10 +140,12 @@ Services include `homepage.*` labels for auto-discovery by the Homepage dashboar
 Defined in `service.toml` and mirrored via `composectl deps`:
 
 ```
-ai-bifrost       -> db-vchord, db-valkey
-ai-openwebui     -> db-vchord, ai-bifrost, ai-embedding (+ ai-ollama, optional)
-infra-forgejo    -> db-vchord
-media-immich     -> db-vchord, db-valkey
+ai-bifrost       -> db-postgres, db-valkey
+ai-openwebui     -> db-postgres, ai-bifrost, ai-embedding (+ ai-ollama, optional)
+infra-forgejo    -> db-postgres
+infra-infisical  -> db-postgres, db-valkey
+media-immich     -> db-postgres, db-valkey
+media-photoprism -> db-mariadb
 ```
 
 **Startup order**: databases -> infrastructure -> AI foundations -> AI consumers -> media -> panel
@@ -207,7 +208,6 @@ Every subcommand on both personas accepts `--json` for machine-parseable output 
 
 - ComfyUI & API Proxy (CUDA 13.4.2, Python 3.14, DLSS, and API proxy): build moved to its own repo (`comfyui-docker`)
 - Forge Neo SD WebUI (CUDA 13.2, Python 3.13, `ai/forgeneo`'s `forgeneo` service): build moved to its own repo (`sd-webui-forge-docker`)
-- Zen5-optimized llama.cpp CPU inference (OpenWebUI's `sidecar` service): build moved to its own repo
 - Images pushed to `ghcr.io/delfianto/`
 
 ## Testing

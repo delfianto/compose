@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: ghcr.io/delfianto/postgres:19.0-0.8.7-1.5.0
+    container_name: postgres
+    restart: "no"
+    command: ["postgres", "-c", "shared_preload_libraries=vchord", "-c", "max_connections=200"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    env_file:
+      - postgres.env
+    networks:
+      database:
+        aliases:
+          # Existing connection URLs can still use the former service hostname.
+          - vchord
+      default: {}
+    ports:
+      - 0.0.0.0:5432:5432
+    secrets:
+      - db_password
+    volumes:
+      - type: bind
+        source: ${DATA_DIR}
+        target: /var/lib/postgresql
+        bind:
+          create_host_path: false
+    deploy:
+      resources:
+        limits:
+          memory: 2GB
+
+networks:
+  database:
+    external: true
+
+secrets:
+  db_password:
+    file: ${SECRET_DIR}/postgres_db

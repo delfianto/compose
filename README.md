@@ -49,7 +49,7 @@ Projects are organized by category under `category/service`. All 29 services are
 | **Hollama** | [`ai/hollama`](ai/hollama/README.md) | Lightweight browser-side client for local LLM APIs | Connects directly to Ollama API from the browser |
 | **KoboldCpp** | [`ai/koboldcpp`](ai/koboldcpp/) | GGUF LLM inference with built-in browser UI and generation APIs | On-demand inference on GPU 0; bind-mounts model storage |
 | **Ollama** | [`ai/ollama`](ai/ollama/) | Downloads and serves quantized local language models | Exposes both GPUs via CDI; internal API on `genai` network |
-| **Open WebUI** | [`ai/openwebui`](ai/openwebui/) | Full-featured chat interface for local and remote models | Integrates Bifrost, TEI embeddings, PostgreSQL, and CPU task inference sidecar |
+| **Open WebUI** | [`ai/openwebui`](ai/openwebui/) | Full-featured chat interface for local and remote models | Integrates Bifrost, TEI embeddings, PostgreSQL, and Open Terminal |
 | **RisuAI** | [`ai/risuai`](ai/risuai/) | Character-based LLM chat and roleplaying client | Traefik web route; persistent storage |
 | **SmartGallery** | [`ai/comfyui-gallery`](ai/comfyui-gallery/) | Visual gallery and workflow browser for ComfyUI outputs | Shares ComfyUI output, input, and model directories |
 | **Strata** | [`ai/strata`](ai/strata/README.md) | High-throughput Qwen3.8-Flash-Next inference engine | Dual-GPU layer split (RTX 4080 + RTX 3060) with CPU offloading; custom Bake build |
@@ -63,14 +63,14 @@ Projects are organized by category under `category/service`. All 29 services are
 | **MariaDB** | [`db/mariadb`](db/mariadb/) | MySQL-compatible relational database | Backing database for PhotoPrism; file-backed secrets |
 | **MongoDB** | [`db/mongo`](db/mongo/) | Document-oriented database | Document store for compatible applications; internal privilege dropping |
 | **Valkey** | [`db/valkey`](db/valkey/) | High-speed Redis-compatible in-memory cache and key-value store | Caching layer for Bifrost and Immich |
-| **VectorChord / PostgreSQL** | [`db/vchord`](db/vchord/) | Relational database with vector search, BM25, and tokenizer extensions | Central database backing Bifrost, Forgejo, Immich, and Open WebUI |
+| **PostgreSQL** | [`db/postgres`](db/postgres/) | PostgreSQL 19 with pgvector and PGSTY VectorChord | Central database backing Bifrost, Forgejo, Immich, Infisical, and Open WebUI |
 
 ### Infrastructure & Reverse Proxy (`infra/`)
 [Infrastructure guide](infra/README.md)
 
 | Service | Path | Description | Integration |
 | :--- | :--- | :--- | :--- |
-| **Forgejo** | [`infra/forgejo`](infra/forgejo/) | Self-hosted Git forge and collaboration platform | Web at `git.${TRAEFIK_ACME_DOMAIN}`; SSH on host port 222; uses VectorChord |
+| **Forgejo** | [`infra/forgejo`](infra/forgejo/) | Self-hosted Git forge and collaboration platform | Web at `git.${TRAEFIK_ACME_DOMAIN}`; SSH on host port 222; uses PostgreSQL |
 | **Infisical** | [`infra/infisical`](infra/infisical/) | Centralized secrets management and distribution platform | Web at `infisical.${TRAEFIK_ACME_DOMAIN}`; host port 8080 |
 | **Traefik** | [`infra/traefik`](infra/traefik/) | Reverse proxy, ACME TLS certificate manager, and container router | Host ports 80/443; Cloudflare DNS-01 challenges; dashboard at `traefik.${TRAEFIK_ACME_DOMAIN}` |
 
@@ -107,7 +107,7 @@ Projects are organized by category under `category/service`. All 29 services are
 ```text
 compose/
 ├── ai/                     # AI/ML services (toolkit, bifrost, comfyui, comfyui-gallery, embedding, forgeneo, hollama, koboldcpp, ollama, openwebui, risuai, strata, textgen)
-├── db/                     # Databases (mariadb, mongo, valkey, vchord)
+├── db/                     # Databases (mariadb, mongo, postgres, valkey)
 ├── infra/                  # Infrastructure (forgejo, infisical, traefik)
 ├── media/                  # Media streaming & photo libraries (immich, jellyfin, lychee, photoprism, plex, stash)
 ├── panel/                  # Dashboards and management (homepage, portainer, tugtainer)
@@ -140,21 +140,27 @@ composectl enable ai-comfyui
 
 ### Systemd Dependency Mapping
 
-Compose `depends_on` only coordinates containers *within* a single Compose project. Cross-project dependencies (e.g. `ai-openwebui` needing `db-vchord` and `ai-bifrost`) are enforced by systemd drop-in units managed via `composectl deps` and documented in [`service.toml`](service.toml):
+Compose `depends_on` only coordinates containers *within* a single Compose project. Cross-project dependencies (e.g. `ai-openwebui` needing `db-postgres` and `ai-bifrost`) are enforced by systemd drop-in units managed via `composectl deps` and documented in [`service.toml`](service.toml):
 
 ```toml
 [ai-bifrost]
-requires = ["db-vchord", "db-valkey"]
+requires = ["db-postgres", "db-valkey"]
 
 [ai-openwebui]
-requires = ["db-vchord", "ai-bifrost", "ai-embedding"]
+requires = ["db-postgres", "ai-bifrost", "ai-embedding"]
 wants = ["ai-ollama"]
 
 [infra-forgejo]
-requires = ["db-vchord"]
+requires = ["db-postgres"]
+
+[infra-infisical]
+requires = ["db-postgres", "db-valkey"]
 
 [media-immich]
-requires = ["db-vchord", "db-valkey"]
+requires = ["db-postgres", "db-valkey"]
+
+[media-photoprism]
+requires = ["db-mariadb"]
 ```
 
 ---
@@ -238,7 +244,6 @@ Standalone repositories handle container builds and automatically publish images
 
 - **ComfyUI & API Proxy**: Built in [delfianto/comfyui-docker](https://github.com/delfianto/comfyui-docker) (CUDA 13.4.2, Python 3.14, Linux DLSS5 via Proton, and Comfy API v2 proxy).
 - **Forge Neo SD WebUI**: Built in [delfianto/sd-webui-forge-docker](https://github.com/delfianto/sd-webui-forge-docker) (CUDA 13.2, Python 3.13).
-- **Zen5-optimized CPU Inference**: Open WebUI sidecar container built in its dedicated repository.
 
 Images are pulled from `ghcr.io/delfianto/` during standard `composectl update` cycles.
 

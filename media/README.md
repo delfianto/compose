@@ -28,8 +28,7 @@ them. Image updates do not migrate your source collection to a new host path.
 
 Web interfaces use Traefik on `proxy`; Plex and Jellyfin also publish direct streaming and
 discovery ports. Immich and PhotoPrism join `database` for their storage services.
-Immich has recorded requirements on `db-vchord` and `db-valkey`; PhotoPrism names
-MariaDB in runtime config, but that dependency is not in the current mirror.
+Immich requires `db-postgres` and `db-valkey`. PhotoPrism requires `db-mariadb`.
 
 GPU-enabled containers use their project's `GPU_ID`, currently GPU 1 on this
 host. Immich's machine-learning sidecar uses CUDA; Jellyfin, PhotoPrism, Plex, and Stash

@@ -9,25 +9,17 @@
 
 # Safety & Environment
 set -euo pipefail
-source .env
+source "$(dirname -- "${BASH_SOURCE[0]}")/.env"
 
 # Configuration Defaults
-CONTAINER_NAME="${CONTAINER_NAME:-vchord}"
+CONTAINER_NAME="${CONTAINER_NAME:-postgres}"
 POSTGRES_USER="${POSTGRES_USER:-postgres}"
 
-# Path to the secret file on the HOST (derived from .env DATA_DIR)
-# By default secret is mapped from ${DATA_DIR}/db_password.txt
-HOST_SECRET_FILE=${HOST_SECRET_FILE:-"${DATA_DIR}/db_password.txt"}
-ROOT_PASS=$(<"$HOST_SECRET_FILE")
+HOST_SECRET_FILE=${HOST_SECRET_FILE:-"${SECRET_DIR}/postgres_db"}
 
 # Pre-flight Checks
 if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
     echo "Error: Container '${CONTAINER_NAME}' is not running."
-    exit 1
-fi
-
-if [[ ! -f "$HOST_SECRET_FILE" ]]; then
-    echo "Error: Root password file not found at: $HOST_SECRET_FILE"
     exit 1
 fi
 
@@ -64,9 +56,13 @@ cmd_bootstrap() {
 
     # If no password provided, fallback to the Root Password
     if [[ -z "$DB_PASS" ]]; then
+        if [[ ! -r "$HOST_SECRET_FILE" ]]; then
+            echo "Error: Cannot read PostgreSQL password file: $HOST_SECRET_FILE"
+            exit 1
+        fi
         echo "Info: No password provided. Using root password for new user."
         echo
-        DB_PASS="$ROOT_PASS"
+        DB_PASS=$(<"$HOST_SECRET_FILE")
     fi
 
     echo "--- Bootstrapping Database: $DB_NAME ---"

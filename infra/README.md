@@ -94,7 +94,7 @@ databases can still operate without Traefik when they use their own networks.
 
 ## Forgejo and Infisical
 
-Forgejo requires `db-vchord` in the dependency mirror. Its web traffic uses
+Forgejo requires `db-postgres` in the dependency mirror. Its web traffic uses
 Traefik, while Git-over-SSH uses host port 222 mapped to container port 2222.
 The image refuses to run the application as container root, so the secret
 entrypoint reads credentials before explicitly dropping to its `git` user.
@@ -105,6 +105,6 @@ replace the repository's file-backed `SECRET_DIR` convention automatically.
 The current Compose file reads its database URI, authentication secret, and
 encryption key from files under its own `DATA_DIR`; its runtime env references
 Valkey. It also publishes host port 8080 in addition to the Traefik route.
-These service relationships are not currently listed in `service.toml`.
+Its Compose unit requires `db-postgres` and `db-valkey`.
 
 [Repository guide](../README.md) · [Database services](../db/README.md) · [Dependency mirror](../service.toml)

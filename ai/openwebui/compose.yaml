@@ -10,11 +10,10 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./patches:/patches:ro
       - ${DATA_DIR}:/app/backend/data
       - ${COMPOSE_BASE}/lib/secret-env.sh:/secret-env.sh:ro
     entrypoint: ["/secret-env.sh"]
-    command: ["bash", "-c", "python3 /patches/apply.py && exec bash start.sh"]
+    command: ["bash", "start.sh"]
     env_file:
       - openwebui.env
     environment:
@@ -39,37 +38,6 @@ services:
       resources:
         limits:
           memory: 2GB
-
-  task:
-    image: ghcr.io/delfianto/ik_llama.cpp:cpu
-    container_name: owui-task
-    restart: "no"
-    networks:
-      - genai
-      - proxy
-    volumes:
-      - ${DATA_DIR}/cache/models:/models:ro
-    environment:
-      - MODEL_PATH=/models/${TASK_MODEL}.gguf
-      - THREADS=16
-      - CTX_SIZE=32768
-      - EXTRA_ARGS=--mlock --reasoning off --reasoning-tokens block --jinja
-    # llama-server answers /health with 200 once the model is loaded, 503 while
-    # still loading. Probed via bash's /dev/tcp rather than curl so the check
-    # does not depend on the image shipping an HTTP client.
-    healthcheck:
-      test: >-
-        bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 &&
-        printf "GET /health HTTP/1.0\r\n\r\n" >&3 &&
-        grep -q " 200 " <&3'
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 120s
-    deploy:
-      resources:
-        limits:
-          memory: 8GB
 
   term:
     image: ghcr.io/open-webui/open-terminal
