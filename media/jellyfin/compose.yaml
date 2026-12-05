@@ -19,7 +19,7 @@ services:
       - ${DATA_DIR}/cache:/cache
       - ${FILE_DIR}:/media:ro
     devices:
-      - nvidia.com/gpu=${GPU_ID}
+      - "${INTEL_RENDER_DEVICE}:/dev/dri/renderD128"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.jellyfin.entrypoints=websecure"

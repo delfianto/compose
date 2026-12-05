@@ -104,7 +104,8 @@ Dual NVIDIA GPU setup using Compose's CDI device syntax (`devices: - nvidia.com/
 - `ai/ollama` and `ai/comfyui` hardcode both `nvidia.com/gpu=0` and `=1` directly (visibility into both GPUs, not a var)
 - `ai/forgeneo`, `ai/koboldcpp`, and `ai/textgen` hardcode `nvidia.com/gpu=0` only — the latter two are on-demand tools not expected to run alongside `ai/ollama`/`ai/comfyui`/`ai/forgeneo` simultaneously
 - `ai/toolkit` exposes both GPUs; select GPU 0 for training or GPU 1 for captioning in its UI.
-- Everything else on a GPU reads `nvidia.com/gpu=${GPU_ID}` from its own `.env`: `ai/embedding`, `media/immich`, `media/photoprism`, `media/plex`, `media/stash` — all currently pinned to `GPU_ID=1`
+- `ai/embedding`, `media/immich`, `media/photoprism`, and `media/stash` read `nvidia.com/gpu=${GPU_ID}` from their own `.env` files and are pinned to `GPU_ID=1`.
+- `media/jellyfin` and `media/plex` share the Intel Arc A310 through `INTEL_RENDER_DEVICE` in their own `.env` files.
 - CDI device declarations only grant visibility, not an exclusive lock — VRAM budgeting across services sharing a GPU is a manual convention, not enforced by Docker
 
 ### Data Paths
