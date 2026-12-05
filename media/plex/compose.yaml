@@ -28,7 +28,7 @@ services:
       - "homepage.widget.key={{HOMEPAGE_FILE_PLEX_KEY}}"
       - 'homepage.widget.fields=["streams","movies","tv"]'
     devices:
-      - nvidia.com/gpu=${GPU_ID}
+      - "${INTEL_RENDER_DEVICE}:/dev/dri/renderD128"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:32400/identity"]
       interval: 10s

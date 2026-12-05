@@ -7,9 +7,12 @@ Open `http://<lan-ip>:8096` and complete the setup wizard. Create the admin
 account there, then add libraries from `/media`. Media is mounted read-only;
 configuration and cache live in `${DATA_DIR}`.
 
-In Dashboard > Playback > Transcoding, select NVIDIA NVENC to enable hardware
-acceleration. GPU 1 is exposed through CDI and shared with Plex and other media
-services. Enable only codecs supported by that GPU.
+In Dashboard > Playback > Transcoding, select Intel Quick Sync (QSV) and use
+`/dev/dri/renderD128` as the QSV device. Compose maps the host Intel Arc A310
+render node from `INTEL_RENDER_DEVICE` in `.env` to this container path. If host
+DRM numbering changes, check `/dev/dri/by-path/pci-0000:05:00.0-render` for
+the Intel render node and update `INTEL_RENDER_DEVICE`. Enable hardware
+decoding for H.264, HEVC, MPEG-2, VC-1, VP9, and AV1.
 
 Traefik exposes `https://jellyfin.${TRAEFIK_ACME_DOMAIN}` and Homepage discovers
 the service through labels. Android TV can connect directly to

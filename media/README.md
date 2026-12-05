@@ -7,7 +7,7 @@ moving or duplicating the media collection.
 | Project | Purpose | Integration |
 | --- | --- | --- |
 | [Immich](immich/) | Photo/video backup, browsing, and machine-learning search | Server plus CUDA machine-learning container; PostgreSQL/VectorChord and Valkey |
-| [Jellyfin](jellyfin/) | Open-source media streaming server | Hardware NVENC/NVDEC transcoding on GPU 1; LAN ports 8096 and 7359 |
+| [Jellyfin](jellyfin/) | Open-source media streaming server | Intel Arc A310 Quick Sync transcoding; LAN ports 8096 and 7359 |
 | [Lychee](lychee/) | Manga, comic, and image gallery reader | Traefik web route; secret-file key management; connects to library storage |
 | [PhotoPrism](photoprism/) | Indexes and organizes an existing photo/video library | MariaDB storage; original files mounted read-only; separate writable application storage |
 | [Plex + Tautulli](plex/) | Streams a media library and reports playback activity | Plex hardware transcoding plus Tautulli monitoring in one Compose project |
@@ -30,9 +30,8 @@ Web interfaces use Traefik on `proxy`; Plex and Jellyfin also publish direct str
 discovery ports. Immich and PhotoPrism join `database` for their storage services.
 Immich requires `db-postgres` and `db-valkey`. PhotoPrism requires `db-mariadb`.
 
-GPU-enabled containers use their project's `GPU_ID`, currently GPU 1 on this
-host. Immich's machine-learning sidecar uses CUDA; Jellyfin, PhotoPrism, Plex, and Stash
-also declare NVIDIA access. These workloads share the RTX 3060 with AI services,
-so transcoding and inference can compete for VRAM.
+Jellyfin and Plex share the Intel Arc A310. Each maps the host render node
+configured by `INTEL_RENDER_DEVICE` to `/dev/dri/renderD128` in its container.
+Immich, PhotoPrism, and Stash use NVIDIA GPU 1 and share its VRAM with AI services.
 
 [Repository guide](../README.md) · [Databases](../db/README.md) · [Traefik](../infra/README.md)
