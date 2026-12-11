@@ -1,10 +1,10 @@
 # Fizgig
 
 Compose project, service and container: `fizgig`. Source image project:
-`/srv/project/github/fizgig-docker`, targeting `ghcr.io/delfianto/fizgig:latest`.
+`/srv/project/github/container-builds/images/fizgig`, targeting `ghcr.io/delfianto/fizgig:latest`.
 Compose contains deployment configuration only. Its image is fixed directly in
 `compose.yaml` as `ghcr.io/delfianto/fizgig:latest`; there is no image environment
-variable or local image override. The [source repository](https://github.com/delfianto/fizgig-docker)
+variable or local image override. The [source repository](https://github.com/delfianto/container-builds/tree/main/images/fizgig)
 builds and publishes the image through GitHub Actions.
 
 ```sh
@@ -25,7 +25,7 @@ Python dependencies. MCP is at `http://127.0.0.1:8083/mcp` for local agents or
 Fizgig password as bearer authentication on every request. The central secret is
 reused; no credential is embedded in client configurations.
 
-The [image's MCP guide](https://github.com/delfianto/fizgig-docker/blob/main/docs/mcp.md)
+The [image's MCP guide](https://github.com/delfianto/container-builds/blob/main/images/fizgig/docs/mcp.md)
 owns tool descriptions and queue semantics. Preparation does not start training;
 adding to an active queue can. `/health` checks both processes. The MCP process
 does not load models or reserve GPU memory. Training workers remain offline;

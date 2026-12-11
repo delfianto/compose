@@ -2,7 +2,7 @@
 
 Docker Compose orchestration for a production ComfyUI generative AI service stack. Features automated dual-service architecture (main UI/compute engine + official API v2 proxy sidecar), dual-NVIDIA GPU CDI passthrough, Linux DLSS5 acceleration via Proton, and Traefik reverse proxy integration.
 
-Container images are built and continuously published from the dedicated [comfyui-docker](https://github.com/delfianto/comfyui-docker) repository.
+Container images are built and continuously published from the [ComfyUI project](https://github.com/delfianto/container-builds/tree/main/images/comfyui) repository.
 
 ---
 
@@ -84,10 +84,10 @@ print(f"Active jobs: {len(jobs.jobs)}")
 
 ### Smoke Test
 
-A verification script is provided in the `comfyui-docker` repository:
+A verification script is provided in `images/comfyui` in the build repository:
 
 ```bash
-uv run --with comfy-sdk python <path-to-comfyui-docker>/smoke-test-proxy.py
+uv run --with comfy-sdk python <path-to-container-builds>/images/comfyui/smoke-test-proxy.py
 ```
 
 ---
@@ -154,9 +154,9 @@ The runtime image includes 32-bit bootstrap libraries, Xvfb, and Vulkan tools to
 - CachyOS Proton SLR is bind-mounted read-only at `/opt/proton`.
 - Wine prefix and persistent machine ID reside under `${DATA_DIR}/cache/dlss5`.
 - DLSS runtime libraries live in `${DATA_DIR}/models/dlss5`.
-- For initial Wineprefix setup or after Proton upgrades, run `init-dlss-prefix.sh` from the [comfyui-docker](https://github.com/delfianto/comfyui-docker) repository:
+- For initial Wineprefix setup or after Proton upgrades, run `init-dlss-prefix.sh` from the [ComfyUI build project](https://github.com/delfianto/container-builds/tree/main/images/comfyui) repository:
   ```bash
-  docker cp <path-to-comfyui-docker>/init-dlss-prefix.sh comfyui-app:/tmp/init-dlss-prefix.sh
+  docker cp <path-to-container-builds>/images/comfyui/init-dlss-prefix.sh comfyui-app:/tmp/init-dlss-prefix.sh
   docker exec comfyui-app bash /tmp/init-dlss-prefix.sh
   ```
 
