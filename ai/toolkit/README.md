@@ -3,7 +3,7 @@
 Ostris AI Toolkit for LoRA training, deployed from
 `ghcr.io/delfianto/ai-toolkit:latest`. The image source, model resolver, MCP adapter,
 checkpoint compatibility code, captioning tools and tests live in
-[`delfianto/ai-toolkit-docker`](https://github.com/delfianto/ai-toolkit-docker).
+[`container-builds/images/ai-toolkit`](https://github.com/delfianto/container-builds/tree/main/images/ai-toolkit).
 This directory contains deployment configuration only.
 
 ```sh
@@ -29,7 +29,7 @@ token on authenticated requests. The MCP readiness check is
 `/etc/ai-toolkit/models.json`. Register actual paths and component identities in that
 catalog, then select `catalog:<bundle-id>` as the job model path. Keep the UI's
 architecture consistent with the bundle. SDXL, FLUX and Z-Image examples and the
-[catalog guide](https://github.com/delfianto/ai-toolkit-docker/blob/main/docs/models.md)
+[catalog guide](https://github.com/delfianto/container-builds/blob/main/images/ai-toolkit/docs/models.md)
 are maintained with the image source.
 
 ```sh
@@ -64,6 +64,6 @@ Both GPUs remain visible. Choose GPU 0 for training or GPU 1 for captioning in t
 UI; visibility is not exclusive GPU ownership. Secrets remain in the central
 secret store and are exported by the repository's shared secret shim.
 
-Host development clone: `/srv/project/github/ai-toolkit-docker`. Captioning and dataset
+Host development clone: `/srv/project/github/container-builds/images/ai-toolkit`. Captioning and dataset
 utilities now live under its `tools/` directory; the existing `caption-datasets`
 launcher points there.

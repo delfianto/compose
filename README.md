@@ -242,7 +242,7 @@ All services run on a rootless Docker daemon under an unprivileged host user:
 
 Standalone repositories handle container builds and automatically publish images to GitHub Container Registry (GHCR):
 
-- **ComfyUI & API Proxy**: Built in [delfianto/comfyui-docker](https://github.com/delfianto/comfyui-docker) (CUDA 13.4.2, Python 3.14, Linux DLSS5 via Proton, and Comfy API v2 proxy).
+- **ComfyUI & API Proxy**: Built in [container-builds/images/comfyui](https://github.com/delfianto/container-builds/tree/main/images/comfyui) (CUDA 13.4.2, Python 3.14, Linux DLSS5 via Proton, and Comfy API v2 proxy).
 - **Forge Neo SD WebUI**: Built in [delfianto/sd-webui-forge-docker](https://github.com/delfianto/sd-webui-forge-docker) (CUDA 13.2, Python 3.13).
 
 Images are pulled from `ghcr.io/delfianto/` during standard `composectl update` cycles.
