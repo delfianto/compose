@@ -13,11 +13,11 @@ GPUs, and APIs without sharing their lifecycle.
 | [Fizgig](fizgig/README.md) | LoRA training, repair, profiling and extraction | Shared ComfyUI manifest/weights read-only; reuses Toolkit datasets and FP8 encoder; UI at `fizgig.${TRAEFIK_ACME_DOMAIN}` |
 | [Forge Neo](forgeneo/README.md) | Stable Diffusion WebUI for image generation | Images from GHCR (`sd-webui-forge-docker`); shares ComfyUI assets read-only; uses GPU 0 |
 | [Hollama](hollama/README.md) | Minimal browser client for local LLM APIs | Browser-side settings and conversations; configure an endpoint reachable from the browser |
+| [Image Walker](image-walker/) | Browses ComfyUI images and videos with generation metadata search | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; htpasswd-protected router |
 | [KoboldCpp](koboldcpp/) | GGUF inference with a browser interface and generation APIs | On-demand inference on GPU 0; models bind-mounted from storage |
 | [Ollama](ollama/) | Downloads and serves local language models | API on `genai`; exposes both GPUs |
 | [Open WebUI](openwebui/) | Browser chat interface for local and remote models | Uses Bifrost, embeddings, and PostgreSQL, with an Open Terminal container |
 | [RisuAI](risuai/) | Character-based chat and roleplaying client | Persistent saved content; Traefik web route |
-| [SmartGallery](comfyui-gallery/) | Browses ComfyUI outputs and their workflows | Shares output, input, and model directories with ComfyUI |
 | [Strata](strata/README.md) | Runs Qwen3.8-Flash-Next using GPU caches and CPU/RAM offload | Release-tagged Bake build; RTX 4080 + RTX 3060 layer split |
 | [Text Generation WebUI](textgen/) | Interactive LLM loading and generation with multiple backends | On-demand GPU 0 workload with persistent user data and cache |
 
@@ -43,7 +43,8 @@ Check existing allocations before starting another large model.
 
 Keep model files and caches on the paths selected by each project's `.env`.
 Sharing directories avoids duplicate assets, but write access varies: Forge Neo
-reads shared ComfyUI data, while ComfyUI and SmartGallery can write their outputs.
+reads shared ComfyUI data, ComfyUI writes its outputs, and Image Walker indexes
+them read-only.
 Large-model startup may need substantial system RAM as well as VRAM.
 
 ComfyUI and Forge Neo container images are built externally in dedicated GitHub

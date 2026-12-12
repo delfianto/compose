@@ -1,0 +1,47 @@
+services:
+  image-walker:
+    # Alpine + trimmed FFmpeg + Bun; bundles the built Vue frontend.
+    image: ghcr.io/delfianto/image-walker:${IMAGE_TAG}
+    container_name: image-walker
+    restart: "no"
+    init: true
+    # Rootless Docker maps container root to the daemon owner (host uid/gid 1000),
+    # so the SQLite index and thumbnail cache in DATA_DIR stay host-owned.
+    user: "0:0"
+    env_file:
+      - imagewalker.env
+      - path: imagewalker.env.local
+        required: false
+    networks:
+      - proxy
+    volumes:
+      - ${DATA_DIR}:/data
+      - ${LIBRARY_DIR}:/media:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:4180/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.imagewalker.entrypoints=websecure"
+      - "traefik.http.routers.imagewalker.rule=Host(`gallery.${TRAEFIK_ACME_DOMAIN}`)"
+      - "traefik.http.routers.imagewalker.tls.certresolver=cloudflare"
+      # The app has no authentication of its own, so the router reuses the
+      # htpasswd middleware that also guards the Traefik dashboard.
+      - "traefik.http.routers.imagewalker.middlewares=traefik-auth@docker"
+      - "traefik.http.services.imagewalker.loadbalancer.server.port=4180"
+      - "homepage.group=Artificial Intelligence"
+      - "homepage.name=Image Walker"
+      - "homepage.icon=comfyui.svg"
+      - "homepage.href=https://gallery.${TRAEFIK_ACME_DOMAIN}"
+      - "homepage.description=ComfyUI output and video gallery"
+
+networks:
+  proxy:
+    external: true

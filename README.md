@@ -34,7 +34,7 @@ flowchart TB
 
 ## Repository Index & Projects
 
-Projects are organized by category under `category/service`. All 29 services are cataloged below in alphabetical order by category:
+Projects are organized by category under `category/service`. All 28 services are cataloged below in alphabetical order by category:
 
 ### AI & Machine Learning (`ai/`)
 [AI services guide](ai/README.md)
@@ -47,11 +47,11 @@ Projects are organized by category under `category/service`. All 29 services are
 | **Embedding** | [`ai/embedding`](ai/embedding/) | Text embedding and reranking microservice for RAG pipelines | TEI embedder, reranker, and proxy on GPU 1; used by Open WebUI |
 | **Forge Neo** | [`ai/forgeneo`](ai/forgeneo/README.md) | Stable Diffusion WebUI Forge for fast image generation | Shares ComfyUI assets read-only; dedicated to GPU 0 |
 | **Hollama** | [`ai/hollama`](ai/hollama/README.md) | Lightweight browser-side client for local LLM APIs | Connects directly to Ollama API from the browser |
+| **Image Walker** | [`ai/image-walker`](ai/image-walker/) | Gallery for browsing ComfyUI images and videos with searchable generation metadata | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; htpasswd-protected router |
 | **KoboldCpp** | [`ai/koboldcpp`](ai/koboldcpp/) | GGUF LLM inference with built-in browser UI and generation APIs | On-demand inference on GPU 0; bind-mounts model storage |
 | **Ollama** | [`ai/ollama`](ai/ollama/) | Downloads and serves quantized local language models | Exposes both GPUs via CDI; internal API on `genai` network |
 | **Open WebUI** | [`ai/openwebui`](ai/openwebui/) | Full-featured chat interface for local and remote models | Integrates Bifrost, TEI embeddings, PostgreSQL, and Open Terminal |
 | **RisuAI** | [`ai/risuai`](ai/risuai/) | Character-based LLM chat and roleplaying client | Traefik web route; persistent storage |
-| **SmartGallery** | [`ai/comfyui-gallery`](ai/comfyui-gallery/) | Visual gallery and workflow browser for ComfyUI outputs | Shares ComfyUI output, input, and model directories |
 | **Strata** | [`ai/strata`](ai/strata/README.md) | High-throughput Qwen3.8-Flash-Next inference engine | Dual-GPU layer split (RTX 4080 + RTX 3060) with CPU offloading; custom Bake build |
 | **Text Generation WebUI** | [`ai/textgen`](ai/textgen/) | Multi-backend LLM loading and interactive generation interface | On-demand GPU 0 workload with persistent user data and cache |
 
@@ -106,7 +106,7 @@ Projects are organized by category under `category/service`. All 29 services are
 
 ```text
 compose/
-├── ai/                     # AI/ML services (toolkit, bifrost, comfyui, comfyui-gallery, embedding, forgeneo, hollama, koboldcpp, ollama, openwebui, risuai, strata, textgen)
+├── ai/                     # AI/ML services (toolkit, bifrost, comfyui, embedding, forgeneo, hollama, image-walker, koboldcpp, ollama, openwebui, risuai, strata, textgen)
 ├── db/                     # Databases (mariadb, mongo, postgres, valkey)
 ├── infra/                  # Infrastructure (forgejo, infisical, traefik)
 ├── media/                  # Media streaming & photo libraries (immich, jellyfin, lychee, photoprism, plex, stash)
