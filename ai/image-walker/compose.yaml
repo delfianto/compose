@@ -32,9 +32,6 @@ services:
       - "traefik.http.routers.imagewalker.entrypoints=websecure"
       - "traefik.http.routers.imagewalker.rule=Host(`gallery.${TRAEFIK_ACME_DOMAIN}`)"
       - "traefik.http.routers.imagewalker.tls.certresolver=cloudflare"
-      # The app has no authentication of its own, so the router reuses the
-      # htpasswd middleware that also guards the Traefik dashboard.
-      - "traefik.http.routers.imagewalker.middlewares=traefik-auth@docker"
       - "traefik.http.services.imagewalker.loadbalancer.server.port=4180"
       - "homepage.group=Artificial Intelligence"
       - "homepage.name=Image Walker"

@@ -13,7 +13,7 @@ GPUs, and APIs without sharing their lifecycle.
 | [Fizgig](fizgig/README.md) | LoRA training, repair, profiling and extraction | Shared ComfyUI manifest/weights read-only; reuses Toolkit datasets and FP8 encoder; UI at `fizgig.${TRAEFIK_ACME_DOMAIN}` |
 | [Forge Neo](forgeneo/README.md) | Stable Diffusion WebUI for image generation | Images from GHCR (`sd-webui-forge-docker`); shares ComfyUI assets read-only; uses GPU 0 |
 | [Hollama](hollama/README.md) | Minimal browser client for local LLM APIs | Browser-side settings and conversations; configure an endpoint reachable from the browser |
-| [Image Walker](image-walker/) | Browses ComfyUI images and videos with generation metadata search | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; htpasswd-protected router |
+| [Image Walker](image-walker/) | Browses ComfyUI images and videos with generation metadata search | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; no built-in auth |
 | [KoboldCpp](koboldcpp/) | GGUF inference with a browser interface and generation APIs | On-demand inference on GPU 0; models bind-mounted from storage |
 | [Ollama](ollama/) | Downloads and serves local language models | API on `genai`; exposes both GPUs |
 | [Open WebUI](openwebui/) | Browser chat interface for local and remote models | Uses Bifrost, embeddings, and PostgreSQL, with an Open Terminal container |

@@ -47,7 +47,7 @@ Projects are organized by category under `category/service`. All 28 services are
 | **Embedding** | [`ai/embedding`](ai/embedding/) | Text embedding and reranking microservice for RAG pipelines | TEI embedder, reranker, and proxy on GPU 1; used by Open WebUI |
 | **Forge Neo** | [`ai/forgeneo`](ai/forgeneo/README.md) | Stable Diffusion WebUI Forge for fast image generation | Shares ComfyUI assets read-only; dedicated to GPU 0 |
 | **Hollama** | [`ai/hollama`](ai/hollama/README.md) | Lightweight browser-side client for local LLM APIs | Connects directly to Ollama API from the browser |
-| **Image Walker** | [`ai/image-walker`](ai/image-walker/) | Gallery for browsing ComfyUI images and videos with searchable generation metadata | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; htpasswd-protected router |
+| **Image Walker** | [`ai/image-walker`](ai/image-walker/) | Gallery for browsing ComfyUI images and videos with searchable generation metadata | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; no built-in auth |
 | **KoboldCpp** | [`ai/koboldcpp`](ai/koboldcpp/) | GGUF LLM inference with built-in browser UI and generation APIs | On-demand inference on GPU 0; bind-mounts model storage |
 | **Ollama** | [`ai/ollama`](ai/ollama/) | Downloads and serves quantized local language models | Exposes both GPUs via CDI; internal API on `genai` network |
 | **Open WebUI** | [`ai/openwebui`](ai/openwebui/) | Full-featured chat interface for local and remote models | Integrates Bifrost, TEI embeddings, PostgreSQL, and Open Terminal |
