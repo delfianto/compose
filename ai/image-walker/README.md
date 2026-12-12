@@ -10,5 +10,6 @@ on the next browse request picks up new, moved, and deleted files.
 
 The image is published from the
 [upstream repository](https://github.com/delfianto/image-walker) as
-`ghcr.io/delfianto/image-walker` on `v*` release tags. Set `IMAGE_TAG` in
-`.env` to the release to run.
+`ghcr.io/delfianto/image-walker` on `v*` release tags and `latest`. `.env`
+defaults to `latest`; set `IMAGE_TAG` to a release tag to pin a specific
+version.

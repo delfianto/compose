@@ -1,7 +1,7 @@
 services:
   image-walker:
     # Alpine + trimmed FFmpeg + Bun; bundles the built Vue frontend.
-    image: ghcr.io/delfianto/image-walker:${IMAGE_TAG}
+    image: ghcr.io/delfianto/image-walker:${IMAGE_TAG:-latest}
     container_name: image-walker
     restart: "no"
     init: true
