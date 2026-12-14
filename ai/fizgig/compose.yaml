@@ -44,14 +44,29 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ${TOOLKIT_MODELS_DIR}
-        target: /toolkit-models
+        source: ${DATA_DIR}/models
+        target: /workspace/models
         read_only: true
         bind:
           create_host_path: false
       - type: bind
         source: ${DATASETS_DIR}
         target: /datasets
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EXOS_DIR}/cache
+        target: /workspace/cache
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EXOS_DIR}/output_loras
+        target: /workspace/output_loras
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EXOS_DIR}/tmp
+        target: /tmp
         bind:
           create_host_path: false
       - ${DATA_DIR}:/workspace
