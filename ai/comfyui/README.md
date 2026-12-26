@@ -1,6 +1,6 @@
 # ComfyUI Docker Compose Deployment
 
-Docker Compose orchestration for a production ComfyUI generative AI service stack. Features automated dual-service architecture (main UI/compute engine + official API v2 proxy sidecar), single-GPU NVIDIA CDI passthrough, Linux DLSS5 acceleration via Proton, and Traefik reverse proxy integration.
+Docker Compose orchestration for a production ComfyUI generative AI service stack. Features automated dual-service architecture (main UI/compute engine + official API v2 proxy sidecar), dual-NVIDIA GPU CDI passthrough, Linux DLSS5 acceleration via Proton, and Traefik reverse proxy integration.
 
 Container images are built and continuously published from the [ComfyUI project](https://github.com/delfianto/container-builds/tree/main/images/comfyui) repository.
 
@@ -12,7 +12,7 @@ The Compose stack runs two complementary containers connected over the internal 
 
 | Container | Image | Port | Description |
 | :--- | :--- | :--- | :--- |
-| `comfyui-app` | `ghcr.io/delfianto/comfyui-app:latest` | `127.0.0.1:8188`<br>`comfyui.${TRAEFIK_ACME_DOMAIN}` | Core ComfyUI web UI and node inference engine running Python 3.14 on CUDA 13.4.2 (PyTorch 2.11). RTX 4080 CDI access. |
+| `comfyui-app` | `ghcr.io/delfianto/comfyui-app:latest` | `127.0.0.1:8188`<br>`comfyui.${TRAEFIK_ACME_DOMAIN}` | Core ComfyUI web UI and node inference engine running Python 3.14 on CUDA 13.4.2 (PyTorch 2.11). Dual-GPU CDI access (`COMFY_GPU_0_ID` RTX 4080 and `COMFY_GPU_1_ID` RTX 3060). |
 | `comfyui-proxy` | `ghcr.io/delfianto/comfyui-proxy:latest` | `127.0.0.1:8189` | Official Comfy API v2 proxy sidecar (`comfy-api-proxy`). Handles v2 job queues, model downloads, and SDK communication without cloud egress. |
 
 ```mermaid
@@ -131,14 +131,19 @@ Custom nodes survive container recreation because they live in `${DATA_DIR}/cust
 
 ---
 
-## GPU allocation
+## Hardware & Dual-GPU Allocation
 
-ComfyUI currently uses only the RTX 4080. Set `COMFY_GPU_ID` in `.env.local`
-to its NVIDIA CDI UUID from `nvidia-ctk cdi list`. The default is device 0.
-The selected GPU appears as `cuda:0`. Keep the RTX 3060 out of the container
-until independent host-to-device checks pass. DisTorch2 can use CPU memory as
-donor storage. Restoring dual GPU operation also requires updating the toolbox
-GPU expectations and the saved workflow device selections.
+Both GPUs are declared via Compose CDI device syntax (pinned by CDI UUID in `.env.local`, defaulting to indices `0` and `1`):
+
+```yaml
+devices:
+  - nvidia.com/gpu=${COMFY_GPU_0_ID:-0}
+  - nvidia.com/gpu=${COMFY_GPU_1_ID:-1}
+```
+
+- **GPU 0 (`cuda:0`, `COMFY_GPU_0_ID`)**: NVIDIA GeForce RTX 4080 (16 GB VRAM). Primary compute device for UNet, DiT, and diffusion sampling.
+- **GPU 1 (`cuda:1`, `COMFY_GPU_1_ID`)**: NVIDIA GeForce RTX 3060 (12 GB VRAM, Minisforum DEG1 OCuLink PCIe Gen 3 x4). Secondary device for CLIP text encoding, VAE decode, detectors, or DisTorch2 offloading.
+- **Cross-GPU Workflows**: Since consumer GPUs lack NVLink/P2P transfer, cross-GPU model communication routes via host PCIe memory (`iommu=pt pcie_aspm=off` + `99-egpu-oculink-pm.rules`). Preconfigured workflows are available in `${DATA_DIR}/user/default/workflows`.
 
 ---
 
