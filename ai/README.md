@@ -13,7 +13,7 @@ GPUs, and APIs without sharing their lifecycle.
 | [Fizgig](fizgig/README.md) | LoRA training, repair, profiling and extraction | Dedicated training weights on NVMe, cache and outputs on Exos. UI at `fizgig.${TRAEFIK_ACME_DOMAIN}` |
 | [Forge Neo](forgeneo/README.md) | Stable Diffusion WebUI for image generation | Images from GHCR (`sd-webui-forge-docker`); shares ComfyUI assets read-only; uses GPU 0 |
 | [Hollama](hollama/README.md) | Minimal browser client for local LLM APIs | Browser-side settings and conversations; configure an endpoint reachable from the browser |
-| [Image Walker](image-walker/) | Browses ComfyUI images and videos with generation metadata search | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; no built-in auth |
+| [Slidebox](slidebox/) | Self-hosted gallery for local AI-generated images and videos, designed as a ComfyUI companion | Read-only ComfyUI output mount at `gallery.${TRAEFIK_ACME_DOMAIN}`; no built-in auth |
 | [KoboldCpp](koboldcpp/) | GGUF inference with a browser interface and generation APIs | On-demand inference on GPU 0; models bind-mounted from storage |
 | [Ollama](ollama/) | Downloads and serves local language models | API on `genai`; exposes both GPUs |
 | [Open WebUI](openwebui/) | Browser chat interface for local and remote models | Uses Bifrost, embeddings, and PostgreSQL, with an Open Terminal container |
@@ -43,7 +43,7 @@ Check existing allocations before starting another large model.
 
 Keep model files and caches on the paths selected by each project's `.env`.
 Sharing directories avoids duplicate assets, but write access varies: Forge Neo
-reads shared ComfyUI data, ComfyUI writes its outputs, and Image Walker indexes
+reads shared ComfyUI data, ComfyUI writes its outputs, and Slidebox indexes
 them read-only.
 Large-model startup may need substantial system RAM as well as VRAM.
 

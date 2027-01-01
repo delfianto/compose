@@ -1,16 +1,16 @@
 services:
-  image-walker:
+  slidebox:
     # Alpine + trimmed FFmpeg + Bun; bundles the built Vue frontend.
-    image: ghcr.io/delfianto/image-walker:${IMAGE_TAG:-latest}
-    container_name: image-walker
+    image: ghcr.io/delfianto/slidebox:${IMAGE_TAG:-latest}
+    container_name: slidebox
     restart: "no"
     init: true
     # Rootless Docker maps container root to the daemon owner (host uid/gid 1000),
     # so the SQLite index and thumbnail cache in DATA_DIR stay host-owned.
     user: "0:0"
     env_file:
-      - imagewalker.env
-      - path: imagewalker.env.local
+      - slidebox.env
+      - path: slidebox.env.local
         required: false
     networks:
       - proxy
@@ -29,15 +29,15 @@ services:
       start_period: 60s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.imagewalker.entrypoints=websecure"
-      - "traefik.http.routers.imagewalker.rule=Host(`gallery.${TRAEFIK_ACME_DOMAIN}`)"
-      - "traefik.http.routers.imagewalker.tls.certresolver=cloudflare"
-      - "traefik.http.services.imagewalker.loadbalancer.server.port=4180"
+      - "traefik.http.routers.slidebox.entrypoints=websecure"
+      - "traefik.http.routers.slidebox.rule=Host(`gallery.${TRAEFIK_ACME_DOMAIN}`)"
+      - "traefik.http.routers.slidebox.tls.certresolver=cloudflare"
+      - "traefik.http.services.slidebox.loadbalancer.server.port=4180"
       - "homepage.group=Artificial Intelligence"
-      - "homepage.name=Image Walker"
+      - "homepage.name=Slidebox"
       - "homepage.icon=comfyui.svg"
       - "homepage.href=https://gallery.${TRAEFIK_ACME_DOMAIN}"
-      - "homepage.description=ComfyUI output and video gallery"
+      - "homepage.description=Local AI media gallery and ComfyUI companion"
 
 networks:
   proxy:

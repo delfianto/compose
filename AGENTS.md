@@ -11,7 +11,7 @@ Docker Compose orchestration for a self-hosted homelab. Modular compose files ma
 
 ```
 .
-├── ai/               # AI/ML services (bifrost, comfyui, embedding, forgeneo, hollama, image-walker, koboldcpp, ollama, openwebui, risuai, strata, textgen, toolkit)
+├── ai/               # AI/ML services (bifrost, comfyui, embedding, forgeneo, hollama, koboldcpp, ollama, openwebui, risuai, slidebox, strata, textgen, toolkit)
 ├── db/               # Databases (mariadb, mongo, postgres, valkey)
 ├── infra/            # Infrastructure & Reverse proxy (forgejo, infisical, traefik)
 ├── media/            # Media services (immich, jellyfin, lychee, photoprism, plex, stash)
@@ -27,7 +27,7 @@ Each service lives in its own subdirectory with a `compose.yaml` and env files. 
 
 ### Naming
 
-- **Directories**: lowercase, generally no hyphens within a service name (e.g., `openwebui`, `forgeneo`); `ai/image-walker` and `ai/one-trainer` are explicit exceptions.
+- **Directories**: lowercase, generally no hyphens within a service name (e.g., `openwebui`, `forgeneo`); `ai/one-trainer` is an explicit exception.
 - **Compose files**: always `compose.yaml` (not `docker-compose.yml` or `compose.yml`) across all services
 - **Service names in compose**: lowercase simple names matching the directory (e.g., `ollama`, `postgres`)
 - **Container names**: set explicitly via `container_name:`
